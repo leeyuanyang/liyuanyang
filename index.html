@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新年快乐 - 雪花飘落</title>
+    <style>
+        /* 基础样式和背景 */
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden; /* 隐藏超出视口的雪花 */
+            /* 使用红色渐变背景，营造过年气氛 */
+            background: linear-gradient(to bottom, #d32f2f, #b71c1c);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        /* 雪花容器 */
+        #snow-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* 让鼠标事件可以穿透雪花层，点击到下面的元素 */
+        }
+
+        /* 雪花样式 */
+        .snowflake {
+            position: absolute;
+            background-color: rgba(255, 255, 255, 0.8); /* 白色半透明 */
+            border-radius: 50%; /* 圆形雪花 */
+            animation: fall linear infinite;
+        }
+
+        /* 雪花下落动画 */
+        @keyframes fall {
+            0% {
+                transform: translateY(-10px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* 中央祝福语 */
+        .greeting {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #FFD700; /* 金黄色 */
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.7), 0 0 20px rgba(255, 215, 0, 0.5);
+            z-index: 10; /* 确保在雪花之上 */
+        }
+
+        .greeting h1 {
+            font-size: 5rem;
+            margin: 0;
+            font-weight: bold;
+        }
+
+        .greeting p {
+            font-size: 2rem;
+            margin-top: 1rem;
+        }
+
+        /* 灯笼样式 */
+        .lantern {
+            position: absolute;
+            top: 20px;
+            width: 80px;
+            height: 120px;
+            z-index: 5; /* 在雪花之上，在文字之下 */
+            animation: swing ease-in-out 3s infinite alternate;
+            transform-origin: top center;
+        }
+
+        .lantern.left {
+            left: 5%;
+        }
+
+        .lantern.right {
+            right: 5%;
+        }
+
+        .lantern img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* 灯笼摇摆动画 */
+        @keyframes swing {
+            0% {
+                transform: rotate(-5deg);
+            }
+            100% {
+                transform: rotate(5deg);
+            }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .greeting h1 {
+                font-size: 3rem;
+            }
+            .greeting p {
+                font-size: 1.5rem;
+            }
+            .lantern {
+                width: 50px;
+                height: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 灯笼 -->
+    <div class="lantern left">
+        <img src="https://img.icons8.com/fluency/96/000000/chinese-lantern.png" alt="红灯笼">
+    </div>
+    <div class="lantern right">
+        <img src="https://img.icons8.com/fluency/96/000000/chinese-lantern.png" alt="红灯笼">
+    </div>
+
+    <!-- 中央祝福语 -->
+    <div class="greeting">
+        <h1>新年快乐</h1>
+        <p>龙年大吉 · 万事如意</p>
+    </div>
+
+    <!-- 雪花容器 -->
+    <div id="snow-container"></div>
+
+    <script>
+        // 雪花生成函数
+        function createSnowflakes() {
+            const snowContainer = document.getElementById('snow-container');
+            const numberOfSnowflakes = 100; // 雪花数量，可以调整
+
+            for (let i = 0; i < numberOfSnowflakes; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.classList.add('snowflake');
+
+                // 随机雪花大小
+                const size = Math.random() * 5 + 2; // 2px 到 7px
+                snowflake.style.width = `${size}px`;
+                snowflake.style.height = `${size}px`;
+
+                // 随机初始位置
+                snowflake.style.left = `${Math.random() * 100}vw`;
+                snowflake.style.top = `${Math.random() * -100}px`; // 从视口外开始
+
+                // 随机下落速度
+                const duration = Math.random() * 10 + 10; // 10s 到 20s
+                snowflake.style.animationDuration = `${duration}s`;
+
+                // 随机延迟，让雪花不同时开始
+                const delay = Math.random() * 5;
+                snowflake.style.animationDelay = `${delay}s`;
+
+                // 随机水平偏移，模拟风吹效果
+                const drift = Math.random() * 30 - 15; // -15px 到 15px
+                snowflake.style.animationName = `fall, drift-${i}`; // 使用两个动画
+
+                // 动态创建一个独特的水平飘动动画
+                const styleSheet = document.styleSheets[0];
+                const keyframes = `
+                    @keyframes drift-${i} {
+                        0%, 100% { transform: translateX(0); }
+                        50% { transform: translateX(${drift}px); }
+                    }
+                `;
+                styleSheet.insertRule(keyframes, styleSheet.cssRules.length);
+
+                snowContainer.appendChild(snowflake);
+            }
+        }
+
+        // 页面加载后生成雪花
+        window.onload = createSnowflakes;
+    </script>
+
+</body>
+</html>
